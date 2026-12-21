@@ -29,12 +29,15 @@
 
 | Reeden | versionCode | 补丁数 | 状态 |
 |---|---|---|---|
-| 2.1.1 | **818** | 135 | ✅ 已验证 |
+| 2.1.1 | **817（应用商店正式版）** | 134 | ✅ 已验证 |
+| 2.1.1 | 818 | 135 | ✅ 已验证 |
 | 2.1.1 | 817 | 134 | ✅ 已验证 |
 | 2.1.1 | 816 | 132 | ✅ 已验证 |
 | 2.1.1 | 815 | 131 | ✅ 已验证 |
 | 2.1.1 | 814 | 129 | ✅ 已适配 |
 | 2.0.0 | 808 | 129 | ✅ 已适配 |
+
+> 1.10 起仅适配应用商店正式版，不再适配测试版。
 
 ### 未收录的版本会「尽力匹配」
 
@@ -64,7 +67,7 @@ patched 132 sites in libapp.so (file-mmap-fixed-rwx), readback OK
 
 **前置条件**：已刷入 LSPosed（Zygisk 版），Android 8.0 及以上。
 
-1. 下载并安装 [`ReedenUnlock-1.9.apk`](https://github.com/l-l-l0/ReedenUnlock/releases/latest)
+1. 下载并安装 [`ReedenUnlock-1.10.apk`](https://github.com/l-l-l0/ReedenUnlock/releases/latest)
 2. 打开 **LSPosed 管理器 → 模块**，勾选 **Reeden Unlock**
    （作用域已固定为 `app.reeden`，不用手动选）
 3. **强杀 Reeden** 再重新打开（必须，不能只从后台划掉）
@@ -134,7 +137,7 @@ python3 gen_patches.py <orig_libapp.so> <out_libapp.so> <PROFILE_NAME>
 
 需要 Android SDK（build-tools 35、platforms/android-35）和
 `io.github.libxposed:api:102.0.0` 的 `classes.jar`（放到 `/tmp/lxp/classes.jar`）。
-产物是 `ReedenUnlock-1.9.apk`。
+产物是 `ReedenUnlock-1.10.apk`。
 
 ---
 
