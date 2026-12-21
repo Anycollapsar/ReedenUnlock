@@ -67,6 +67,8 @@ patched 132 sites in libapp.so (file-mmap-fixed-rwx), readback OK
 
 **前置条件**：已刷入 LSPosed（Zygisk 版），Android 8.0 及以上。
 
+> **升级提示（1.10）**：模块签名已变更。已有旧版时需先卸载旧版再安装，或使用核心破解（签名校验绕过）后覆盖安装。
+
 1. 下载并安装 [`ReedenUnlock-1.10.apk`](https://github.com/l-l-l0/ReedenUnlock/releases/latest)
 2. 打开 **LSPosed 管理器 → 模块**，勾选 **Reeden Unlock**
    （作用域已固定为 `app.reeden`，不用手动选）
