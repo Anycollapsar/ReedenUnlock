@@ -1,1 +1,48 @@
+name: Build ReedenUnlock
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          api-level: "35"
+          build-tools: "35.0.0"
+
+      - name: Prepare libxposed classes.jar
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/lxp
+          curl -fSL "https://repo1.maven.org/maven2/io/github/libxposed/api/102.0.0/api-102.0.0.jar" -o /tmp/lxp/classes.jar
+
+      - name: Run build.sh
+        run: |
+          set -euo pipefail
+          chmod +x ./build.sh
+          ./build.sh
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ReedenUnlock-apk
+          path: |
+            ReedenUnlock-1.10.apk
+            **/ReedenUnlock-1.10.apk
+          if-no-files-found: error
 
