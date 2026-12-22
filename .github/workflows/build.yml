@@ -24,7 +24,7 @@ jobs:
           set -euo pipefail
           sudo apt-get update -qq && sudo apt-get install -y -qq zip unzip curl
 
-          SDK_ROOT="${ANDROID_HOME:-$HOME/android-sdk}"
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$HOME/android-sdk}}"
           mkdir -p "$SDK_ROOT/cmdline-tools"
 
           if [ ! -x "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" ]; then
@@ -43,25 +43,29 @@ jobs:
             "platforms;android-35" \
             "build-tools;35.0.0"
 
-          # 对齐 build.sh 里写死的 /root/android-sdk 与 keystore 目录
+          ANDROID_JAR=$(find "$SDK_ROOT" -path "*/platforms/android-35/android.jar" | head -n 1)
+          BUILD_TOOLS_DIR=$(find "$SDK_ROOT" -path "*/build-tools/35.0.0" -type d | head -n 1)
+          echo "ANDROID_JAR=$ANDROID_JAR"
+          echo "BUILD_TOOLS_DIR=$BUILD_TOOLS_DIR"
+          test -f "$ANDROID_JAR"
+          test -d "$BUILD_TOOLS_DIR"
+
+          sudo rm -rf /root/android-sdk
           sudo mkdir -p /root /root/workspace/tools
-          if [ ! -e /root/android-sdk ]; then
-            sudo ln -s "$SDK_ROOT" /root/android-sdk
-          fi
+          sudo ln -s "$SDK_ROOT" /root/android-sdk
 
       - name: Prepare libxposed classes.jar
         run: |
           set -euo pipefail
           mkdir -p /tmp/lxp /tmp/lxp_aar
 
-          # 优先用仓库里可能自带的 jar/aar，否则尝试 Maven Central AAR
           if [ -f "libs/classes.jar" ]; then
             cp "libs/classes.jar" /tmp/lxp/classes.jar
           elif curl -fSL "https://repo1.maven.org/maven2/io/github/libxposed/api/102.0.0/api-102.0.0.aar" -o /tmp/lxp_aar/api.aar; then
             unzip -q -o /tmp/lxp_aar/api.aar -d /tmp/lxp_aar/extracted
             cp /tmp/lxp_aar/extracted/classes.jar /tmp/lxp/classes.jar
           else
-            echo "ERROR: 无法自动下载 io.github.libxposed:api:102.0.0。请把 classes.jar 放到仓库 libs/classes.jar 或在 Actions Secrets 配置 LXP_JAR_BASE64。"
+            echo "ERROR: 无法自动下载 io.github.libxposed:api:102.0.0"
             exit 1
           fi
 
