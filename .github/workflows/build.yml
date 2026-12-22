@@ -19,9 +19,11 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Install Android SDK 35
+      - name: Install tools & Android SDK 35
         run: |
           set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq zip unzip curl
+
           SDK_ROOT="${ANDROID_HOME:-$HOME/android-sdk}"
           mkdir -p "$SDK_ROOT/cmdline-tools"
 
@@ -41,23 +43,34 @@ jobs:
             "platforms;android-35" \
             "build-tools;35.0.0"
 
-          {
-            echo "ANDROID_HOME=$SDK_ROOT"
-            echo "ANDROID_SDK_ROOT=$SDK_ROOT"
-          } >> "$GITHUB_ENV"
-          echo "$SDK_ROOT/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
-          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
-          echo "$SDK_ROOT/build-tools/35.0.0" >> "$GITHUB_PATH"
+          # 对齐 build.sh 里写死的 /root/android-sdk 与 keystore 目录
+          sudo mkdir -p /root /root/workspace/tools
+          if [ ! -e /root/android-sdk ]; then
+            sudo ln -s "$SDK_ROOT" /root/android-sdk
+          fi
 
       - name: Prepare libxposed classes.jar
         run: |
           set -euo pipefail
-          mkdir -p /tmp/lxp
-          curl -fSL "https://repo1.maven.org/maven2/io/github/libxposed/api/102.0.0/api-102.0.0.jar" -o /tmp/lxp/classes.jar
+          mkdir -p /tmp/lxp /tmp/lxp_aar
+
+          # 优先用仓库里可能自带的 jar/aar，否则尝试 Maven Central AAR
+          if [ -f "libs/classes.jar" ]; then
+            cp "libs/classes.jar" /tmp/lxp/classes.jar
+          elif curl -fSL "https://repo1.maven.org/maven2/io/github/libxposed/api/102.0.0/api-102.0.0.aar" -o /tmp/lxp_aar/api.aar; then
+            unzip -q -o /tmp/lxp_aar/api.aar -d /tmp/lxp_aar/extracted
+            cp /tmp/lxp_aar/extracted/classes.jar /tmp/lxp/classes.jar
+          else
+            echo "ERROR: 无法自动下载 io.github.libxposed:api:102.0.0。请把 classes.jar 放到仓库 libs/classes.jar 或在 Actions Secrets 配置 LXP_JAR_BASE64。"
+            exit 1
+          fi
+
+          ls -lh /tmp/lxp/classes.jar
 
       - name: Run build.sh
         run: |
           set -euo pipefail
+          sed -i 's/\r$//' ./build.sh
           chmod +x ./build.sh
           ./build.sh
 
@@ -65,7 +78,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ReedenUnlock-apk
-          path: |
-            ReedenUnlock-1.10.apk
-            **/ReedenUnlock-1.10.apk
+          path: ReedenUnlock-1.10.apk
           if-no-files-found: error
